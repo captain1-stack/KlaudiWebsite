@@ -1,0 +1,14 @@
+#klaudi-analytics-panel[hidden] { display: none !important; }
+#klaudi-analytics-panel { box-sizing: border-box; position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: 16px; z-index: 2147483000; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 20px; border: 1px solid #d5c8df; border-radius: 20px; background: #fffaf7; color: #352f2b; box-shadow: 0 8px 42px #362b4933; font: 16px/1.5 system-ui, sans-serif; text-align: left; }
+#klaudi-analytics-panel * { box-sizing: border-box; }
+#klaudi-analytics-panel h2 { font-size: 21px; font-weight: 700; margin: 0 0 8px; line-height: 1.3; color: #49385c; }
+#klaudi-analytics-panel p { margin: 0 0 10px; font-size: 16px; }
+#klaudi-analytics-panel a { color: #5e427a; text-decoration: underline; font-weight: 600; }
+#klaudi-analytics-panel .klaudi-analytics-buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+#klaudi-analytics-panel .klaudi-analytics-choice { flex: 1 1 130px; min-height: 48px; padding: 10px 12px; color: #49385c; border: 2px solid #8a71ab; background: #fff; border-radius: 28px; font: 700 16px/1.2 system-ui, sans-serif; cursor: pointer; }
+#klaudi-analytics-panel .klaudi-analytics-choice:hover { background: #eee7f6; }
+#klaudi-analytics-panel .klaudi-analytics-status { font-size: 14px; margin: 10px 0 0; }
+#klaudi-analytics-panel .klaudi-analytics-status:empty { display: none; }
+.klaudi-analytics-settings { display: block; margin: 16px auto 0; padding: 9px 16px; background: transparent; border: 0; color: #49385c; font: 600 15px/1.4 system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
+#klaudi-analytics-panel :focus-visible, .klaudi-analytics-settings:focus-visible { outline: 3px solid #745a96; outline-offset: 3px; }
+@media (max-width: 360px) { #klaudi-analytics-panel { padding: 14px; } }
