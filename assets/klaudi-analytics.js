@@ -113,16 +113,24 @@
     return node;
   }
   const panel = el('aside', { id: 'klaudi-analytics-panel', 'aria-labelledby': 'klaudi-analytics-title', hidden: '' });
-  const title = el('h2', { id: 'klaudi-analytics-title', tabindex: '-1' }, 'Website-Statistik');
-  const detail = el('p', {}, 'Dürfen wir Google Analytics nutzen, um zu verstehen, wie unsere Website gefunden und genutzt wird? Dies ist freiwillig. Klaudi funktioniert auch ohne Zustimmung.');
-  const link = el('a', { href: '/datenschutz.html#website-statistik' }, 'Datenschutz und Einzelheiten');
+  const title = el('h2', { id: 'klaudi-analytics-title', tabindex: '-1' }, 'Dürfen wir ein bisschen mitzählen?');
+  const detail = el('p', {}, 'Mit einem Ja sehen wir, welche Seiten gut ankommen und wie Menschen zu Klaudi finden. Sie helfen uns damit, Klaudi bekannter zu machen und noch mehr Menschen zu erreichen, die sich jemanden zum Reden wünschen.');
+  const privacyDetail = el('p', {}, 'Für unsere Statistik zählen wir Besuche, ohne Ihren Namen zu erfassen. Ohne Ihr Ja bleibt die Analyse aus und es werden keine Statistikdaten an Google Analytics gesendet. Was Sie Klaudi am Telefon erzählen, hat mit dieser Statistik nichts zu tun.');
+  const links = el('nav', { class: 'klaudi-analytics-links', 'aria-label': 'Weitere Informationen zur Website-Statistik' });
+  links.append(
+    el('a', { href: '/datenschutz.html#statistik-einstellungen' }, 'Einstellungen'),
+    el('a', { href: '/datenschutz.html#website-statistik' }, 'Datenschutz'),
+    el('a', { href: '/impressum.html' }, 'Impressum')
+  );
   const buttons = el('div', { class: 'klaudi-analytics-buttons' });
-  const deny = el('button', { type: 'button', class: 'klaudi-analytics-choice' }, 'Ablehnen');
-  const allow = el('button', { type: 'button', class: 'klaudi-analytics-choice' }, 'Zustimmen');
+  const deny = el('button', { type: 'button', class: 'klaudi-analytics-choice' }, 'Nur das Nötige');
+  const allow = el('button', { type: 'button', class: 'klaudi-analytics-choice klaudi-analytics-choice-allow' }, 'Ja, gerne');
   const status = el('p', { class: 'klaudi-analytics-status', 'aria-live': 'polite' });
   const settings = el('button', { type: 'button', class: 'klaudi-analytics-settings', 'aria-controls': panel.id, 'aria-expanded': 'false' }, 'Statistik-Einstellungen');
-  buttons.append(deny, allow);
-  panel.append(title, detail, link, buttons, status);
+  buttons.append(allow, deny);
+  const copy = el('div', { class: 'klaudi-analytics-copy', tabindex: '0', 'aria-label': 'Informationen zur Website-Statistik' });
+  copy.append(detail, privacyDetail);
+  panel.append(title, copy, buttons, links, status);
   document.body.append(panel);
   const footer = document.querySelector('footer');
   if (footer) footer.append(settings);
