@@ -14,6 +14,9 @@
 #klaudi-analytics-panel .klaudi-analytics-status { font-size: 14px; margin: 10px 0 0; }
 #klaudi-analytics-panel .klaudi-analytics-status:empty { display: none; }
 .klaudi-analytics-settings { display: block; margin: 16px auto 0; padding: 9px 16px; background: transparent; border: 0; color: #49385c; font: 600 15px/1.4 system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
+/* Keep the consent control beside Datenschutz, far above the fixed setup CTA. */
+footer nav[aria-label="Rechtliches"]:has(.klaudi-analytics-settings--legal) { align-items: center; }
+.klaudi-analytics-settings--legal { display: inline-flex; align-items: center; min-height: 32px; margin: 0; padding: 3px 2px; font: inherit; font-weight: 600; scroll-margin-bottom: 110px; }
 #klaudi-analytics-panel :focus-visible, .klaudi-analytics-settings:focus-visible { outline: 3px solid #745a96; outline-offset: 3px; }
 /* When the existing sticky setup CTA appears, reserve its entire height and a gap.
    The page and the CTA remain clickable; no modal backdrop or scroll lock. */
