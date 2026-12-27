@@ -14,6 +14,7 @@ HOST = "klaudi.app"
 ORIGIN = "https://" + HOST
 KEY = "3431de3a53a47a6ae89fdb2a3091524c"
 KEY_PATH = KEY + ".txt"
+DEPLOY_PATH = "indexnow-deploy-version.txt"
 APPROVED = {
     "/": "index.html",
     "/faq.html": "faq.html",
@@ -61,26 +62,29 @@ def approved_urls():
 
 
 def select_urls(pages, changed, all_pages=False):
-    if all_pages or KEY_PATH in changed:
+    if all_pages or KEY_PATH in changed or "netlify.toml" in changed:
         return list(pages)
     return [url for url, file in pages.items() if file in changed]
 
 
-def get(url):
+def get(url, check_indexable=True):
     request = urllib.request.Request(url, headers={"User-Agent": "Klaudi-IndexNow/1.0", "Cache-Control": "no-cache"})
     with urllib.request.urlopen(request, timeout=15) as response:
         if response.status != 200 or response.geturl() != url:
             raise ValueError(f"Unexpected redirect/status: {url}")
-        if re.search(r"\b(noindex|none)\b", response.headers.get("X-Robots-Tag", ""), re.I):
+        if check_indexable and re.search(r"\b(noindex|none)\b", response.headers.get("X-Robots-Tag", ""), re.I):
             raise ValueError(f"X-Robots-Tag prohibits indexing: {url}")
         return response.read()
 
 
-def normalize(data):
-    return data.replace(b"\r\n", b"\n")
+def verify_version(expected_commit):
+    marker = f"{ORIGIN}/{DEPLOY_PATH}?commit={expected_commit}"
+    if get(marker, check_indexable=False).decode("utf-8-sig").strip() != expected_commit:
+        raise ValueError("Production deploy version does not match the current commit")
 
 
-def verify_live(pages, urls):
+def verify_live(urls, expected_commit):
+    verify_version(expected_commit)
     if get(f"{ORIGIN}/{KEY_PATH}").decode("utf-8-sig").strip() != KEY:
         raise ValueError("Production ownership key not available")
     live_sitemap = ET.fromstring(get(f"{ORIGIN}/sitemap.xml"))
@@ -88,10 +92,9 @@ def verify_live(pages, urls):
     for url in urls:
         if url not in live_urls:
             raise ValueError(f"URL missing from live sitemap: {url}")
-        body = get(url)
-        validate_html(body, url)
-        if normalize(body) != normalize(Path(pages[url]).read_bytes()):
-            raise ValueError(f"Live content does not match the deployed commit: {url}")
+        validate_html(get(url), url)
+    # Guard against a concurrent publication while checking pages.
+    verify_version(expected_commit)
 
 
 def submit(urls):
@@ -125,9 +128,10 @@ def main():
     print("Selected URLs:", *urls, sep="\n")
     if args.dry_run or not urls:
         return
+    expected_commit = git("rev-parse", "HEAD")
     for attempt in range(12):
         try:
-            verify_live(pages, urls)
+            verify_live(urls, expected_commit)
             break
         except (OSError, ValueError, ET.ParseError) as error:
             print(f"Waiting for the live deployment ({attempt + 1}/12): {error}", flush=True)
@@ -135,7 +139,7 @@ def main():
                 raise
             time.sleep(20)
     # A newer production commit must run its own submission, not submit from a stale job.
-    if git("ls-remote", "origin", "refs/heads/master").split()[0] != git("rev-parse", "HEAD"):
+    if git("ls-remote", "origin", "refs/heads/master").split()[0] != expected_commit:
         raise RuntimeError("Production branch moved; refusing stale submission")
     submit(urls)
 
