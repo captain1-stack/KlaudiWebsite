@@ -17,6 +17,8 @@
 /* Keep the consent control beside Datenschutz, far above the fixed setup CTA. */
 footer nav[aria-label="Rechtliches"]:has(.klaudi-analytics-settings--legal) { align-items: center; }
 .klaudi-analytics-settings--legal { display: inline-flex; align-items: center; min-height: 32px; margin: 0; padding: 3px 2px; font: inherit; font-weight: 600; scroll-margin-bottom: 110px; }
+/* Footer links must remain usable at every viewport size; restore CTA on exit. */
+body:has(footer[data-klaudi-footer-in-view="true"]) #sticky-setup-cta { display: none !important; }
 #klaudi-analytics-panel :focus-visible, .klaudi-analytics-settings:focus-visible { outline: 3px solid #745a96; outline-offset: 3px; }
 /* When the existing sticky setup CTA appears, reserve its entire height and a gap.
    The page and the CTA remain clickable; no modal backdrop or scroll lock. */
