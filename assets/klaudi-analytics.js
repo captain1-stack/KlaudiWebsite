@@ -133,7 +133,12 @@
   panel.append(title, copy, buttons, links, status);
   const footer = document.querySelector('footer');
   const privacyAnchor = document.querySelector('[data-klaudi-analytics-settings]');
-  if (footer) footer.append(settings);
+  const footerPrivacyLink = footer && footer.querySelector('nav[aria-label="Rechtliches"] a[href="datenschutz.html"]');
+  if (privacy && privacyAnchor) privacyAnchor.append(settings);
+  else if (footerPrivacyLink) {
+    settings.setAttribute('class', 'klaudi-analytics-settings klaudi-analytics-settings--legal');
+    footerPrivacyLink.insertAdjacentElement('afterend', settings);
+  } else if (footer) footer.append(settings);
   else if (privacyAnchor) privacyAnchor.append(settings);
 
   // The consent notice is a non-modal overlay on every viewport.
