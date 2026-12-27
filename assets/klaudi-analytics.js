@@ -128,15 +128,30 @@
   const status = el('p', { class: 'klaudi-analytics-status', 'aria-live': 'polite' });
   const settings = el('button', { type: 'button', class: 'klaudi-analytics-settings', 'aria-controls': panel.id, 'aria-expanded': 'false' }, 'Statistik-Einstellungen');
   buttons.append(allow, deny);
-  const copy = el('div', { class: 'klaudi-analytics-copy', tabindex: '0', 'aria-label': 'Informationen zur Website-Statistik' });
+  const copy = el('div', { class: 'klaudi-analytics-copy' });
   copy.append(detail, privacyDetail);
   panel.append(title, copy, buttons, links, status);
-  document.body.append(panel);
   const footer = document.querySelector('footer');
+  const privacyAnchor = document.querySelector('[data-klaudi-analytics-settings]');
   if (footer) footer.append(settings);
-  else {
-    const anchor = document.querySelector('[data-klaudi-analytics-settings]');
-    if (anchor) anchor.append(settings);
+  else if (privacyAnchor) privacyAnchor.append(settings);
+
+  // On narrow or short screens, make the notice part of the page instead of
+  // covering content. The entire copy remains readable with normal page scrolling.
+  const compact = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 600px), (max-height: 450px)') : null;
+  function placePanel() {
+    if (compact && compact.matches) {
+      const selector = path === '/' ? '#hero' : path === '/faq.html' ? '.klaudi-faq-intro' : 'main section';
+      const anchor = privacy ? privacyAnchor : document.querySelector(selector);
+      if (anchor) { anchor.insertAdjacentElement('afterend', panel); return; }
+      if (footer) { footer.insertAdjacentElement('beforebegin', panel); return; }
+    }
+    document.body.append(panel);
+  }
+  placePanel();
+  if (compact) {
+    if (typeof compact.addEventListener === 'function') compact.addEventListener('change', placePanel);
+    else if (typeof compact.addListener === 'function') compact.addListener(placePanel);
   }
   function openPanel(focus) {
     if (focus) priorFocus = document.activeElement;
