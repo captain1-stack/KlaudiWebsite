@@ -1,0 +1,28 @@
+name: IndexNow public Klaudi pages
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate approved URLs (no network submission)
+        run: python3 .github/indexnow.py --all --dry-run
+      - name: Submit changed URLs after production is live
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: python3 .github/indexnow.py --before "$BEFORE"
+      - name: Manually submit approved URLs after production is live
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+        run: python3 .github/indexnow.py --all
