@@ -3,6 +3,8 @@
 # Git-connected Netlify builds must publish from the repository root.
 [build]
 publish = "."
+# Public deployment identifier (commit SHA only; not a secret).
+command = 'printf "%s\n" "$COMMIT_REF" > indexnow-deploy-version.txt'
 
 [[redirects]]
 from = "/portal"
@@ -64,3 +66,9 @@ to = "https://api.klaudi.app/portal/login.html"
 status = 301
 force = true
 
+
+[[headers]]
+for = "/indexnow-deploy-version.txt"
+  [headers.values]
+  Cache-Control = "no-store, max-age=0"
+  X-Robots-Tag = "noindex"
