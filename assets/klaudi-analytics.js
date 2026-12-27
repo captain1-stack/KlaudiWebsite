@@ -136,23 +136,8 @@
   if (footer) footer.append(settings);
   else if (privacyAnchor) privacyAnchor.append(settings);
 
-  // On narrow or short screens, make the notice part of the page instead of
-  // covering content. The entire copy remains readable with normal page scrolling.
-  const compact = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 600px), (max-height: 450px)') : null;
-  function placePanel() {
-    if (compact && compact.matches) {
-      const selector = path === '/' ? '#hero' : path === '/faq.html' ? '.klaudi-faq-intro' : 'main section';
-      const anchor = privacy ? privacyAnchor : document.querySelector(selector);
-      if (anchor) { anchor.insertAdjacentElement('afterend', panel); return; }
-      if (footer) { footer.insertAdjacentElement('beforebegin', panel); return; }
-    }
-    document.body.append(panel);
-  }
-  placePanel();
-  if (compact) {
-    if (typeof compact.addEventListener === 'function') compact.addEventListener('change', placePanel);
-    else if (typeof compact.addListener === 'function') compact.addListener(placePanel);
-  }
+  // The consent notice is a non-modal overlay on every viewport.
+  document.body.append(panel);
   function openPanel(focus) {
     if (focus) priorFocus = document.activeElement;
     panel.hidden = false;
